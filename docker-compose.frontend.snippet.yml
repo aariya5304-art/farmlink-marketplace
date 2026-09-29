@@ -1,0 +1,11 @@
+# Merge this service into your existing docker-compose.yml (Phase 1 file, not available to me).
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend   # rename to match your backend service
