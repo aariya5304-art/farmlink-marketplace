@@ -44,6 +44,12 @@ def client(db_session):
 
 def register_and_login(client: TestClient, email: str, password: str, name: str, user_type: str) -> dict:
     client.post("/auth/register", json={"email": email, "password": password, "name": name, "user_type": user_type})
-    resp = client.post("/auth/login", json={"email": email, "password": password})
+   resp = client.post(
+    "/auth/login",
+    data={
+        "username": email,
+        "password": password,
+    },
+)
     token = resp.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}

@@ -1,0 +1,55 @@
+﻿
+
+==================== FILE: C:\Users\acer\Desktop\farm-marketplace-api\tests\__init__.py ====================
+
+
+
+==================== FILE: C:\Users\acer\Desktop\farm-marketplace-api\frontend\package.json ====================
+
+{
+  "name": "farmlink-smart-farm-marketplace",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.0",
+    "vite": "^5.4.21"
+  },
+  "devDependencies": {}
+}
+
+
+
+==================== FILE: C:\Users\acer\Desktop\farm-marketplace-api\requirements.txt ====================
+
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+sqlalchemy==2.0.35
+psycopg2-binary==2.9.10
+alembic==1.13.2
+pydantic==2.9.2
+pydantic-settings==2.5.2
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.3.0
+python-multipart==0.0.9
+python-dotenv==1.0.1
+email-validator==2.2.0
+
+
+==================== FILE: C:\Users\acer\Desktop\farm-marketplace-api\pytest.ini ====================
+
+[pytest]
+testpaths = tests
+norecursedirs =
+    backup_before_final_fix_*
+    backend_phase2_3

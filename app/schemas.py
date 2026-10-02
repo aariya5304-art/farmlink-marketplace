@@ -1,20 +1,29 @@
+﻿"""
+Pydantic schemas for the Farm-to-Buyer Marketplace API.
+
+Includes:
+- Phase 1 authentication/profile/product schemas
+- Phase 2 demand/order/payment schemas
+- Phase 2 route-preview schemas
+- Phase 3 forecasting schemas
 """
-Pydantic schemas: request/response models for the API.
-"""
+
 from datetime import datetime
 from typing import List, Optional, Literal
 
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 
-# ---------- Auth ----------
+# ============================================================
+# AUTH
+# ============================================================
 
 class UserRegister(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8)
     name: str
     phone: Optional[str] = None
-    user_type: Literal["farmer", "buyer"]  # admin accounts are provisioned separately
+    user_type: Literal["farmer", "buyer"]
 
 
 class UserOut(BaseModel):
@@ -38,7 +47,9 @@ class LoginRequest(BaseModel):
     password: str
 
 
-# ---------- Farmer ----------
+# ============================================================
+# FARMER
+# ============================================================
 
 class FarmerProfileIn(BaseModel):
     farm_name: str
@@ -86,7 +97,9 @@ class ProductOut(ProductIn):
     model_config = ConfigDict(from_attributes=True)
 
 
-# ---------- Buyer ----------
+# ============================================================
+# BUYER
+# ============================================================
 
 class BuyerProfileIn(BaseModel):
     business_name: Optional[str] = None
@@ -103,7 +116,9 @@ class BuyerProfileOut(BuyerProfileIn):
     model_config = ConfigDict(from_attributes=True)
 
 
-# ---------- Demand / Matching ----------
+# ============================================================
+# DEMAND / MATCHING
+# ============================================================
 
 class DemandRequest(BaseModel):
     product_name: str
@@ -136,3 +151,169 @@ class MatchResult(BaseModel):
     allocations: List[FarmerAllocation]
     product_subtotal: float
     message: Optional[str] = None
+
+
+# ============================================================
+# ORDER CREATION
+# ============================================================
+
+class CreateOrderRequest(BaseModel):
+    """
+    Creates an order from a fresh demand/matching request.
+
+    The order service recomputes the farmer match rather than
+    trusting client-provided allocations.
+    """
+
+    product_name: str
+    category: str
+    quantity_needed: float = Field(gt=0)
+    unit_type: str
+    buyer_latitude: float
+    buyer_longitude: float
+    delivery_address: str
+
+
+# ============================================================
+# ORDER ITEM
+# ============================================================
+
+class OrderItemOut(BaseModel):
+    id: int
+    farmer_id: int
+    product_id: int
+    quantity: float
+    price_per_unit: float
+    subtotal: float
+    status: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class OrderItemStatusUpdate(BaseModel):
+    status: Literal[
+        "pending",
+        "confirmed",
+        "shipped",
+        "delivered",
+    ]
+
+
+# ============================================================
+# ORDER RESPONSE
+# ============================================================
+
+class OrderOut(BaseModel):
+    id: int
+    buyer_id: int
+    status: str
+
+    total_price: Optional[float] = None
+    product_subtotal: Optional[float] = None
+    delivery_cost: Optional[float] = None
+
+    route_distance_km: Optional[float] = None
+    route_duration_minutes: Optional[float] = None
+    route_is_mock: bool
+
+    payment_status: str
+    payment_reference: Optional[str] = None
+    payment_is_mock: bool
+
+    delivery_address: str
+
+    requested_at: datetime
+    completed_at: Optional[datetime] = None
+
+    rating: Optional[int] = None
+    review_comment: Optional[str] = None
+
+    items: List[OrderItemOut] = Field(default_factory=list)
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# ============================================================
+# PAYMENT
+# ============================================================
+
+class ConfirmOrderResponse(BaseModel):
+    order: OrderOut
+
+    payment_client_secret: Optional[str] = None
+
+    payment_is_mock: bool
+
+    message: Optional[str] = None
+
+
+class VerifyPaymentRequest(BaseModel):
+    payment_reference: str = Field(min_length=1)
+
+
+# ============================================================
+# REVIEW
+# ============================================================
+
+class ReviewIn(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    comment: Optional[str] = None
+
+
+# ============================================================
+# ROUTE PREVIEW
+# ============================================================
+
+class RouteStop(BaseModel):
+    label: str
+    latitude: float
+    longitude: float
+
+
+class RoutePreviewRequest(BaseModel):
+    farmer_ids: List[int] = Field(min_length=1)
+
+    buyer_latitude: float
+    buyer_longitude: float
+
+
+class RouteOut(BaseModel):
+    # Canonical route fields
+    ordered_stops: list[RouteStop] = []
+    total_distance_km: float = 0.0
+    estimated_duration_minutes: float = 0.0
+    delivery_cost: float = 100.0
+    is_mock: bool = False
+    message: str | None = None
+    # Compatibility aliases used by newer code
+    @property
+    def stops(self) -> list[RouteStop]:
+        return self.ordered_stops
+    @property
+    def distance_km(self) -> float:
+        return self.total_distance_km
+    @property
+    def duration_minutes(self) -> float:
+        return self.estimated_duration_minutes
+class ForecastPoint(BaseModel):
+    """
+    One individual demand forecast point.
+
+    This name is required by demand_forecaster.py.
+    """
+
+    product_category: str
+    forecast_date: datetime
+    predicted_quantity: float
+    confidence_score: float
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# Keep ForecastItem available for compatibility with code
+# that may use the older schema name.
+ForecastItem = ForecastPoint
+
+
+class ForecastResponse(BaseModel):
+    forecasts: List[ForecastPoint]

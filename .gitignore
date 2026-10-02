@@ -10,3 +10,19 @@ build/
 node_modules/
 
 farm-marketplace-api-phase1/
+
+# Local backups
+app_phase1_backup/
+backup_before_final_fix_*/
+backup_before_fix_*/
+frontend_backup_*/
+frontend_before_taste_redesign_*/
+
+
+# Local AI agent files
+frontend/.agents/
+frontend/.claude/
+
+
+a.env
+
