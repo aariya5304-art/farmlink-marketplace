@@ -27,7 +27,6 @@ class Settings(BaseSettings):
     openrouteservice_api_key: Optional[str] = None
 
     # Matching engine
-    matching_radius_km: float = 50.0
 
     # Delivery pricing
     delivery_base_fee: float = 100.0
@@ -50,3 +49,4 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+

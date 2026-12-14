@@ -21,6 +21,7 @@ from sqlalchemy import (
     Enum as SAEnum,
     Text,
     Index,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -159,12 +160,31 @@ class Farmer(Base):
         nullable=False,
     )
 
+    # Unique identity of the physical farm.
+    #
+    # Format:
+    # normalized farm name | rounded latitude | rounded longitude
+    #
+    # Example:
+    # green valley farm|13.123456|80.123456
+    farm_identity_key = Column(
+        String(512),
+        nullable=True,
+        unique=True,
+        index=True,
+    )
+
     certification = Column(
         String(255),
         nullable=True,
     )
 
     farming_methods = Column(
+        String(255),
+        nullable=True,
+    )
+
+    upi_id = Column(
         String(255),
         nullable=True,
     )
@@ -204,7 +224,6 @@ class Farmer(Base):
             "longitude",
         ),
     )
-
 
 # ============================================================
 # PRODUCT
@@ -598,3 +617,57 @@ class DemandForecast(Base):
         default=datetime.utcnow,
         nullable=False,
     )
+# ============================================================
+# PAYMENT ACKNOWLEDGEMENT
+# ============================================================
+class PaymentAcknowledgement(Base):
+    """
+    Records each farmer's acknowledgement of a direct UPI payment.
+    The buyer submits one UTR for the order. Every farmer contributing
+    products to that order must independently acknowledge receipt before
+    the order becomes paid/confirmed.
+    """
+    __tablename__ = "payment_acknowledgements"
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+    order_id = Column(
+        Integer,
+        ForeignKey("orders.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    farmer_id = Column(
+        Integer,
+        ForeignKey("farmers.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    utr = Column(
+        String(255),
+        nullable=False,
+    )
+    note = Column(
+        Text,
+        nullable=True,
+    )
+    acknowledged_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+    order = relationship(
+        "Order",
+    )
+    farmer = relationship(
+        "Farmer",
+    )
+    __table_args__ = (
+        UniqueConstraint(
+            "order_id",
+            "farmer_id",
+            name="uq_payment_ack_order_farmer",
+        ),
+    )
+
+
