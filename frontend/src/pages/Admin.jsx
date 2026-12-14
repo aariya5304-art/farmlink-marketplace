@@ -6,6 +6,10 @@ import { Button, EmptyState, ErrorState, LoadingState, PageHeader, Rating, Searc
 
 export default function Admin({ initialTab = "overview" }) {
   const [tab, setTab] = useState(initialTab);
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
   const [farmers, setFarmers] = useState([]);
@@ -64,3 +68,4 @@ export default function Admin({ initialTab = "overview" }) {
 function DataSection({ title, eyebrow, description, search, setSearch, children }) { return <section><PageHeader eyebrow={eyebrow} title={title} description={description} /><div className="toolbar-panel"><SearchInput value={search} onChange={setSearch} placeholder={`Search ${title.toLowerCase()}…`} /></div><div className="panel table-panel">{children}</div></section>; }
 function Directory({ title, eyebrow, rows, columns, render, search, setSearch, icon: Icon }) { const q = search.toLowerCase(); const filtered = rows.filter((r) => render(r).join(" ").toLowerCase().includes(q)); return <section><PageHeader eyebrow={eyebrow} title={title} description={`Live records from the FarmLink ${title.toLowerCase()} network.`} /><div className="toolbar-panel"><SearchInput value={search} onChange={setSearch} placeholder={`Search ${title.toLowerCase()}…`} /></div><div className="panel table-panel"><div className="table-wrap"><table><thead><tr>{columns.map((c) => <th key={c}>{c}</th>)}</tr></thead><tbody>{filtered.map((row) => <tr key={row.id}>{render(row).map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody></table></div>{filtered.length === 0 && <EmptyState icon={Icon} title={`No ${title.toLowerCase()} found`} description="Try a different search term." />}</div></section>; }
 function MetricPanel({ title, items }) { return <section className="panel metric-panel"><div className="eyebrow">Summary</div><h3>{title}</h3><div className="metric-list">{items.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></section>; }
+
